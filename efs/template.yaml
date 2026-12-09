@@ -1,0 +1,30 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo EFS - sistema de arquivos criptografado
+
+Parameters:
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+  SecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id # deve liberar a porta 2049 (NFS)
+
+Resources:
+  Sistema:
+    Type: AWS::EFS::FileSystem
+    Properties:
+      Encrypted: true
+      ThroughputMode: elastic
+      PerformanceMode: generalPurpose
+      LifecyclePolicies:
+        - TransitionToIA: AFTER_30_DAYS # arquivos parados ficam mais baratos
+
+  PontoMontagem:
+    Type: AWS::EFS::MountTarget
+    Properties:
+      FileSystemId: !Ref Sistema
+      SubnetId: !Ref SubnetId
+      SecurityGroups: [!Ref SecurityGroupId]
+
+Outputs:
+  # Dentro da EC2: sudo mount -t efs <id>:/ /mnt/efs
+  SistemaId:
+    Value: !Ref Sistema
