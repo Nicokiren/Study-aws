@@ -1,0 +1,23 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo ACM - certificado validado por DNS
+
+Parameters:
+  Dominio:
+    Type: String
+    Default: app.example.com # troque pelo seu domínio
+  ZonaId:
+    Type: AWS::Route53::HostedZone::Id
+
+Resources:
+  Certificado:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Ref Dominio
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: !Ref Dominio
+          HostedZoneId: !Ref ZonaId # cria o registro de validação sozinho
+
+Outputs:
+  CertificadoArn:
+    Value: !Ref Certificado
