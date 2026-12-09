@@ -1,0 +1,42 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo Cognito - User Pool com login por e-mail
+
+Resources:
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: estudo-usuarios
+      UsernameAttributes: [email] # o e-mail é o nome de usuário
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+
+  # O "app client" representa a aplicação que vai usar o login
+  AppClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: estudo-app
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false # apps web/mobile não conseguem guardar segredo
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH # usado no exemplo pela CLI
+        - ALLOW_USER_SRP_AUTH # recomendado em apps reais
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+Outputs:
+  PoolId:
+    Value: !Ref UserPool
+  ClientId:
+    Value: !Ref AppClient
+  # Use este valor como "issuer" em um JWT authorizer do API Gateway
+  Issuer:
+    Value: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
