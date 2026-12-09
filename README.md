@@ -17,6 +17,44 @@ Cada pasta contém uma explicação em português e um exemplo simples para prat
 | [sns](sns/) | SNS | Notificações e publish/subscribe |
 | [cloudwatch](cloudwatch/) | CloudWatch | Logs, métricas e alarmes |
 | [ec2](ec2/) | EC2 | Máquinas virtuais na nuvem |
+| [vpc](vpc/) | VPC | Rede privada virtual |
+| [route53](route53/) | Route 53 | DNS e roteamento de tráfego |
+| [cloudfront](cloudfront/) | CloudFront | CDN e entrega de conteúdo |
+| [elb](elb/) | ELB | Balanceadores de carga |
+| [auto-scaling](auto-scaling/) | Auto Scaling | Escalar instâncias automaticamente |
+| [ebs](ebs/) | EBS | Discos para EC2 |
+| [efs](efs/) | EFS | Sistema de arquivos compartilhado |
+| [backup](backup/) | AWS Backup | Backups centralizados |
+| [rds](rds/) | RDS | Banco relacional gerenciado |
+| [aurora](aurora/) | Aurora | Banco relacional de alto desempenho |
+| [elasticache](elasticache/) | ElastiCache | Cache em memória (Redis/Memcached) |
+| [ecr](ecr/) | ECR | Registro de imagens Docker |
+| [ecs](ecs/) | ECS/Fargate | Containers gerenciados |
+| [eks](eks/) | EKS | Kubernetes gerenciado |
+| [elastic-beanstalk](elastic-beanstalk/) | Elastic Beanstalk | Publicar apps sem montar infraestrutura |
+| [batch](batch/) | Batch | Processamento em lote |
+| [step-functions](step-functions/) | Step Functions | Orquestração de workflows |
+| [eventbridge](eventbridge/) | EventBridge | Barramento de eventos e agendamentos |
+| [kinesis](kinesis/) | Kinesis | Dados em streaming |
+| [glue](glue/) | Glue | ETL e catálogo de dados |
+| [athena](athena/) | Athena | SQL direto no S3 |
+| [redshift](redshift/) | Redshift | Data warehouse |
+| [kms](kms/) | KMS | Chaves de criptografia |
+| [ssm](ssm/) | Systems Manager | Parâmetros, sessões e operação |
+| [waf](waf/) | WAF | Firewall de aplicações web |
+| [shield](shield/) | Shield | Proteção contra DDoS |
+| [guardduty](guardduty/) | GuardDuty | Detecção de ameaças |
+| [cloudtrail](cloudtrail/) | CloudTrail | Auditoria de chamadas de API |
+| [config](config/) | Config | Conformidade e histórico de configuração |
+| [organizations](organizations/) | Organizations | Várias contas e SCPs |
+| [cloudformation](cloudformation/) | CloudFormation | Infraestrutura como código |
+| [cdk](cdk/) | CDK | Infraestrutura com linguagens de programação |
+| [ses](ses/) | SES | Envio de e-mails |
+| [appsync](appsync/) | AppSync | APIs GraphQL |
+| [amplify](amplify/) | Amplify | Hospedagem e apps full-stack |
+| [bedrock](bedrock/) | Bedrock | IA generativa |
+| [sagemaker](sagemaker/) | SageMaker | Machine learning |
+| [rekognition](rekognition/) | Rekognition | Análise de imagens e vídeos |
 
 ## Ordem sugerida de estudo
 
@@ -29,6 +67,14 @@ Cada pasta contém uma explicação em português e um exemplo simples para prat
 7. **SQS e SNS** – comunicação assíncrona entre serviços.
 8. **CloudWatch** – observabilidade de tudo o que foi criado.
 9. **EC2** – servidores tradicionais, para comparar com o modelo serverless.
+10. **VPC, Route 53, CloudFront, ELB e Auto Scaling** – rede e entrega de aplicações.
+11. **RDS, Aurora e ElastiCache** – bancos relacionais e cache.
+12. **ECR, ECS, EKS e Beanstalk** – containers e plataformas de aplicação.
+13. **Step Functions, EventBridge e Kinesis** – orquestração, eventos e streaming.
+14. **Glue, Athena e Redshift** – dados e análises.
+15. **KMS, SSM, WAF, Shield, GuardDuty, CloudTrail, Config e Organizations** – segurança e governança.
+16. **CloudFormation e CDK** – infraestrutura como código.
+17. **Bedrock, SageMaker e Rekognition** – IA e machine learning.
 
 ## Pré-requisitos
 
