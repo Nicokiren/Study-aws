@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo Backup - plano diário por tag
+
+Resources:
+  Cofre:
+    Type: AWS::Backup::BackupVault
+    Properties:
+      BackupVaultName: estudo-cofre
+
+  Plano:
+    Type: AWS::Backup::BackupPlan
+    Properties:
+      BackupPlan:
+        BackupPlanName: estudo-diario
+        BackupPlanRule:
+          - RuleName: diario-03h
+            TargetBackupVault: !Ref Cofre
+            ScheduleExpression: cron(0 3 * * ? *) # todo dia às 03:00 UTC
+            Lifecycle:
+              DeleteAfterDays: 14
+
+  RoleBackup:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: backup.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup
+
+  # Tudo com a tag backup=true entra no plano
+  Selecao:
+    Type: AWS::Backup::BackupSelection
+    Properties:
+      BackupPlanId: !Ref Plano
+      BackupSelection:
+        SelectionName: por-tag
+        IamRoleArn: !GetAtt RoleBackup.Arn
+        ListOfTags:
+          - ConditionType: STRINGEQUALS
+            ConditionKey: backup
+            ConditionValue: "true"
