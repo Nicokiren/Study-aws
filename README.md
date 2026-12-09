@@ -64,6 +64,18 @@ Cada pasta contém uma explicação em português e um exemplo simples para prat
 | [textract](textract/) | Textract | Extração de texto de documentos |
 | [comprehend](comprehend/) | Comprehend | Análise de texto (NLP) |
 | [voz-e-traducao](voz-e-traducao/) | Transcribe, Polly, Translate | Voz e tradução |
+| [codebuild](codebuild/) | CodeBuild | Build e testes gerenciados |
+| [codepipeline](codepipeline/) | CodePipeline | Pipeline de entrega contínua |
+| [codedeploy](codedeploy/) | CodeDeploy | Deploys com rollback e blue/green |
+| [transit-gateway](transit-gateway/) | Transit Gateway | Hub para conectar várias redes |
+| [privatelink](privatelink/) | PrivateLink / Endpoints | Acesso privado a serviços |
+| [direct-connect](direct-connect/) | Direct Connect e VPN | Ligar o data center à AWS |
+| [emr](emr/) | EMR | Big data com Spark e Hadoop |
+| [opensearch](opensearch/) | OpenSearch | Busca e análise de logs |
+| [quicksight](quicksight/) | QuickSight | Dashboards de BI |
+| [iot-core](iot-core/) | IoT Core | Dispositivos conectados (MQTT) |
+| [datasync](datasync/) | DataSync | Transferência de dados em massa |
+| [transfer-family](transfer-family/) | Transfer Family | SFTP/FTPS gerenciado |
 
 ## Ordem sugerida de estudo
 
