@@ -125,6 +125,93 @@ O usuário recebe a confirmação em milissegundos e o processamento pesado acon
 | **EventBridge** | Central de roteamento por regras | Reagir a eventos da AWS/SaaS, filtrar por conteúdo e agendar |
 | **Kinesis** | Fita de vídeo que pode ser rebobinada | Alto volume contínuo, ordem por chave e vários leitores |
 
+## Diferenças entre os serviços de cada grupo
+
+### 1. Rede e entrega de aplicações
+
+| Serviço | Função | Diferença principal |
+|---------|--------|---------------------|
+| **VPC** | Rede privada | Define IPs, subnets e rotas onde tudo roda |
+| **Route 53** | DNS | Traduz nomes em endereços e faz failover por região |
+| **CloudFront** | CDN | Cache na borda, perto do usuário (conteúdo, não nome) |
+| **ELB** | Balanceador | Distribui tráfego entre instâncias **dentro** das AZs |
+| **Auto Scaling** | Escala | Cria/remove instâncias conforme a carga |
+
+Ordem do tráfego: usuário → Route 53 → CloudFront → ELB → instâncias (Auto Scaling) dentro da VPC.
+
+### 2. Bancos relacionais e cache
+
+| Serviço | Tipo | Quando usar |
+|---------|------|-------------|
+| **RDS** | SQL gerenciado (MySQL, PostgreSQL...) | Aplicações tradicionais, custo menor |
+| **Aurora** | SQL compatível, 6 cópias em 3 AZs | Mais desempenho, réplicas e failover rápido |
+| **ElastiCache** | Cache em memória | Reduzir leituras no banco, sessões, rankings |
+
+Cache **não substitui** o banco: ele guarda cópias temporárias para respostas em microssegundos.
+
+### 3. Containers e plataformas de aplicação
+
+| Serviço | Função | Você gerencia |
+|---------|--------|---------------|
+| **ECR** | Guarda imagens Docker | Só as imagens |
+| **ECS** (Fargate/EC2) | Orquestra containers, modelo AWS | Tasks e services |
+| **EKS** | Kubernetes gerenciado | Manifests e cluster Kubernetes |
+| **Elastic Beanstalk** | Publica o código sem montar infra | Só o código |
+| **Lambda** (para comparar) | Função sob demanda | Só o código, sem servidor |
+
+### 4. Orquestração, eventos e streaming
+
+| Serviço | Papel | Modelo |
+|---------|-------|--------|
+| **Step Functions** | **Orquestra**: define a ordem das etapas | Fluxo com estado, retries e decisões |
+| **EventBridge** | **Reage**: roteia eventos por regras | Assíncrono, desacoplado |
+| **Kinesis** | **Transporta fluxos** contínuos de dados | Assíncrono, retenção e replay |
+
+Orquestração (Step Functions) conhece o fluxo inteiro; coreografia (EventBridge) deixa cada serviço reagir ao evento sozinho.
+
+### 5. Dados e análises
+
+| Serviço | Função | Quando usar |
+|---------|--------|-------------|
+| **Glue** | ETL e catálogo (prepara dados) | Transformar CSV em Parquet, catalogar tabelas |
+| **Athena** | SQL direto no S3, sem servidor | Consultas ocasionais, pague por dados lidos |
+| **Redshift** | Data warehouse | Muitas consultas pesadas e usuários simultâneos |
+
+Fluxo comum: dados brutos no S3 → Glue transforma → Athena ou Redshift analisam.
+
+### 6. Segurança e governança
+
+| Serviço | Pergunta que responde |
+|---------|-----------------------|
+| **IAM** | Quem pode fazer o quê? |
+| **KMS** | Como proteger os dados com criptografia? |
+| **SSM** | Como guardar configurações e operar as instâncias? |
+| **WAF** | Como bloquear requisições HTTP maliciosas? |
+| **Shield** | Como resistir a ataques DDoS? |
+| **GuardDuty** | Há alguma atividade suspeita agora? |
+| **CloudTrail** | Quem executou cada chamada de API? |
+| **Config** | Os recursos seguem as regras? Como estavam antes? |
+| **Organizations** | Como separar e limitar várias contas? |
+
+Prevenir (IAM, KMS, WAF, Shield) → Detectar (GuardDuty) → Auditar (CloudTrail, Config).
+
+### 7. Infraestrutura como código
+
+| Serviço | Como você descreve a infraestrutura |
+|---------|-------------------------------------|
+| **CloudFormation** | Templates YAML/JSON declarativos |
+| **CDK** | Código (Python, TypeScript...) que gera o CloudFormation |
+
+### 8. IA e machine learning
+
+| Serviço | Você precisa de... | Uso |
+|---------|-------------------|-----|
+| **Bedrock** | Nenhum treino | Modelos generativos prontos por API |
+| **Rekognition** | Nenhum treino | Análise pronta de imagens e vídeos |
+| **SageMaker** | Dados e treino próprios | Criar, treinar e publicar seus modelos |
+
+Do mais simples ao mais flexível: Rekognition/Bedrock (prontos) → SageMaker (modelo próprio).
+
 ## Pré-requisitos
 
 - Uma conta AWS (o [Free Tier](https://aws.amazon.com/free/) cobre quase todos os exemplos).
