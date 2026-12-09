@@ -1,0 +1,45 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo IAM - role para Lambda com leitura em um bucket S3
+
+Parameters:
+  NomeBucket:
+    Type: String
+    Default: meu-bucket-de-estudo
+    Description: Nome do bucket que a role poderá ler
+
+Resources:
+  # Policy gerenciada: só permite ler objetos e listar o bucket
+  PoliticaLeituraS3:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: estudo-leitura-s3
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: s3:ListBucket
+            Resource: !Sub arn:aws:s3:::${NomeBucket}
+          - Effect: Allow
+            Action: s3:GetObject
+            Resource: !Sub arn:aws:s3:::${NomeBucket}/*
+
+  # Role que o serviço Lambda pode assumir
+  RoleLambda:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: estudo-role-lambda
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Ref PoliticaLeituraS3
+        # Permite que a Lambda escreva logs no CloudWatch
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+Outputs:
+  RoleArn:
+    Value: !GetAtt RoleLambda.Arn
