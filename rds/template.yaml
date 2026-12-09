@@ -1,0 +1,23 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo RDS - PostgreSQL pequeno (VPC padrão)
+
+Resources:
+  Banco:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete
+    Properties:
+      DBInstanceIdentifier: estudo-postgres
+      Engine: postgres
+      DBInstanceClass: db.t4g.micro
+      AllocatedStorage: 20
+      StorageEncrypted: true
+      MultiAZ: false # true em produção
+      PubliclyAccessible: false
+      MasterUsername: admin_estudo
+      # A AWS gera a senha e guarda no Secrets Manager (sem senha no código)
+      ManageMasterUserPassword: true
+      BackupRetentionPeriod: 1
+
+Outputs:
+  Endpoint:
+    Value: !GetAtt Banco.Endpoint.Address
