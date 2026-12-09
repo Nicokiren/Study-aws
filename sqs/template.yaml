@@ -1,0 +1,23 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo SQS - fila com dead-letter queue
+
+Resources:
+  FilaErros:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: estudo-pedidos-dlq
+      MessageRetentionPeriod: 1209600 # 14 dias para investigar falhas
+
+  FilaPedidos:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: estudo-pedidos
+      VisibilityTimeout: 30
+      ReceiveMessageWaitTimeSeconds: 20 # long polling
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt FilaErros.Arn
+        maxReceiveCount: 3 # após 3 tentativas vai para a DLQ
+
+Outputs:
+  UrlFila:
+    Value: !Ref FilaPedidos
