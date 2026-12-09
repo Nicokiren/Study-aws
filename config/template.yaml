@@ -1,0 +1,14 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo Config - regra de S3 criptografado
+
+Resources:
+  RegraS3Criptografado:
+    Type: AWS::Config::ConfigRule
+    Properties:
+      ConfigRuleName: s3-criptografado
+      Description: Buckets S3 devem ter criptografia no servidor
+      Scope:
+        ComplianceResourceTypes: [AWS::S3::Bucket]
+      Source:
+        Owner: AWS
+        SourceIdentifier: S3_BUCKET_SERVER_SIDE_ENCRYPTION_ENABLED
