@@ -1,0 +1,29 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo Aurora - cluster PostgreSQL Serverless v2
+
+Resources:
+  Cluster:
+    Type: AWS::RDS::DBCluster
+    DeletionPolicy: Delete
+    Properties:
+      Engine: aurora-postgresql
+      MasterUsername: admin_estudo
+      ManageMasterUserPassword: true # gerenciada pela AWS
+      StorageEncrypted: true
+      ServerlessV2ScalingConfiguration:
+        MinCapacity: 0.5 # ACUs
+        MaxCapacity: 1
+
+  # No Aurora, o cluster guarda os dados e a instância fornece a CPU
+  InstanciaWriter:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBClusterIdentifier: !Ref Cluster
+      Engine: aurora-postgresql
+      DBInstanceClass: db.serverless
+
+Outputs:
+  EndpointEscrita:
+    Value: !GetAtt Cluster.Endpoint.Address
+  EndpointLeitura:
+    Value: !GetAtt Cluster.ReadEndpoint.Address
