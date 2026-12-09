@@ -76,6 +76,9 @@ Cada pasta contém uma explicação em português e um exemplo simples para prat
 | [iot-core](iot-core/) | IoT Core | Dispositivos conectados (MQTT) |
 | [datasync](datasync/) | DataSync | Transferência de dados em massa |
 | [transfer-family](transfer-family/) | Transfer Family | SFTP/FTPS gerenciado |
+| [aws-cli](aws-cli/) | AWS CLI | Controlar a AWS pelo terminal |
+| [well-architected](well-architected/) | Well-Architected | Os 6 pilares de boas práticas |
+| [clientes](clientes/) | Next.js, Expo e Maestro | Front-ends web/mobile e testes end-to-end |
 
 ## Ordem sugerida de estudo
 

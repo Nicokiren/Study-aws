@@ -1,0 +1,17 @@
+# Fluxo de login e chamada à API do app Expo
+appId: host.exp.exponent   # use o id do seu app quando gerar o build próprio
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "email"
+- inputText: "teste@exemplo.com"
+- tapOn:
+    id: "senha"
+- inputText: ${SENHA_TESTE}   # passe com: maestro test -e SENHA_TESTE=... login.yaml
+- hideKeyboard
+- tapOn: "Entrar"
+- assertVisible: "Login feito!"
+- tapOn: "Chamar API"
+- assertVisible:
+    id: "resposta"
