@@ -1,0 +1,49 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo Lambda - função Python simples
+
+Resources:
+  RoleExecucao:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  FuncaoOla:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: estudo-ola
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt RoleExecucao.Arn
+      MemorySize: 128
+      Timeout: 10
+      Environment:
+        Variables:
+          SAUDACAO: Olá
+      # Código inline para facilitar o estudo (mesmo conteúdo de app.py).
+      # Em projetos reais, use um zip no S3 ou AWS SAM.
+      Code:
+        ZipFile: |
+          import json, os
+          SAUDACAO = os.environ.get("SAUDACAO", "Olá")
+          def handler(event, context):
+              if isinstance(event.get("body"), str):
+                  event = json.loads(event["body"] or "{}")
+              nome = event.get("nome", "mundo")
+              print(f"Recebido pedido para {nome}")
+              return {
+                  "statusCode": 200,
+                  "headers": {"Content-Type": "application/json"},
+                  "body": json.dumps({"mensagem": f"{SAUDACAO}, {nome}!"}),
+              }
+
+Outputs:
+  FuncaoArn:
+    Value: !GetAtt FuncaoOla.Arn
