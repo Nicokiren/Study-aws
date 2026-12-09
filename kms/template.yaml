@@ -1,0 +1,28 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo KMS - chave gerenciada pelo cliente com rotação
+
+Resources:
+  Chave:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: Chave de estudo
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          # Sem esta regra, ninguém administraria a chave; o IAM da conta passa a controlá-la
+          - Sid: HabilitaIAM
+            Effect: Allow
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }
+            Action: kms:*
+            Resource: "*"
+
+  Alias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: alias/estudo
+      TargetKeyId: !Ref Chave
+
+Outputs:
+  ChaveArn:
+    Value: !GetAtt Chave.Arn
