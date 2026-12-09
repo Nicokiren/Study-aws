@@ -1,0 +1,37 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo Step Functions - fluxo com decisão
+
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: states.amazonaws.com }
+            Action: sts:AssumeRole
+
+  Maquina:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      StateMachineName: estudo-pedido
+      RoleArn: !GetAtt Role.Arn
+      DefinitionString: |
+        {
+          "StartAt": "ValidaValor",
+          "States": {
+            "ValidaValor": {
+              "Type": "Choice",
+              "Choices": [
+                {"Variable": "$.valor", "NumericGreaterThan": 1000, "Next": "AprovacaoManual"}
+              ],
+              "Default": "AprovadoAuto"
+            },
+            "AprovacaoManual": {"Type": "Wait", "Seconds": 5, "Next": "AprovadoAuto"},
+            "AprovadoAuto": {"Type": "Succeed"}
+          }
+        }
+
+Outputs:
+  MaquinaArn:
+    Value: !Ref Maquina
