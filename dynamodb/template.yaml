@@ -1,0 +1,27 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo DynamoDB - tabela de pedidos com PK + SK
+
+Resources:
+  TabelaPedidos:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: estudo-pedidos
+      BillingMode: PAY_PER_REQUEST # on-demand
+      # Só declaramos os atributos usados em chaves/índices
+      AttributeDefinitions:
+        - AttributeName: usuarioId
+          AttributeType: S
+        - AttributeName: dataPedido
+          AttributeType: S
+      KeySchema:
+        - AttributeName: usuarioId
+          KeyType: HASH # partition key
+        - AttributeName: dataPedido
+          KeyType: RANGE # sort key
+      TimeToLiveSpecification:
+        AttributeName: expiraEm
+        Enabled: true
+
+Outputs:
+  NomeTabela:
+    Value: !Ref TabelaPedidos
