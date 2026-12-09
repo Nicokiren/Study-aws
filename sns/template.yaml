@@ -1,0 +1,51 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo SNS - tópico com inscrição por e-mail e fan-out para SQS
+
+Parameters:
+  Email:
+    Type: String
+    Description: E-mail que receberá as notificações
+
+Resources:
+  Topico:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: estudo-pedido-criado
+
+  InscricaoEmail:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref Topico
+      Protocol: email
+      Endpoint: !Ref Email
+
+  FilaEstoque:
+    Type: AWS::SQS::Queue
+
+  InscricaoFila:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref Topico
+      Protocol: sqs
+      Endpoint: !GetAtt FilaEstoque.Arn
+      RawMessageDelivery: true # entrega só o corpo, sem o "envelope" do SNS
+
+  # A fila precisa permitir que o tópico envie mensagens para ela
+  PermissaoFila:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues: [!Ref FilaEstoque]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: sns.amazonaws.com }
+            Action: sqs:SendMessage
+            Resource: !GetAtt FilaEstoque.Arn
+            Condition:
+              ArnEquals:
+                aws:SourceArn: !Ref Topico
+
+Outputs:
+  TopicoArn:
+    Value: !Ref Topico

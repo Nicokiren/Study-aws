@@ -1,0 +1,52 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo CloudWatch - log group, alarme de erros da Lambda e SNS
+
+Parameters:
+  Email:
+    Type: String
+    Description: E-mail que receberá o aviso do alarme
+  NomeFuncao:
+    Type: String
+    Default: estudo-ola
+    Description: Função Lambda monitorada
+
+Resources:
+  # Log group da aplicação, com retenção para não acumular custo
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /estudo/aplicacao
+      RetentionInDays: 7
+
+  TopicoAlarme:
+    Type: AWS::SNS::Topic
+
+  InscricaoEmail:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref TopicoAlarme
+      Protocol: email
+      Endpoint: !Ref Email
+
+  # Dispara se houver 1 ou mais erros em 5 minutos
+  AlarmeErros:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: estudo-lambda-erros
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref NomeFuncao
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref TopicoAlarme
+
+Outputs:
+  LogGroupNome:
+    Value: !Ref LogGroup

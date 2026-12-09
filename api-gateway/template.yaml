@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo API Gateway - HTTP API com rota GET /ola e Lambda
+
+Resources:
+  RoleExecucao:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  FuncaoOla:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt RoleExecucao.Arn
+      Code:
+        ZipFile: |
+          import json
+          def handler(event, context):
+              params = event.get("queryStringParameters") or {}
+              nome = params.get("nome", "mundo")
+              return {"statusCode": 200,
+                      "body": json.dumps({"mensagem": f"Olá, {nome}!"})}
+
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: estudo-http-api
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [GET]
+
+  Integracao:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt FuncaoOla.Arn
+      PayloadFormatVersion: "2.0"
+
+  Rota:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: GET /ola
+      Target: !Sub integrations/${Integracao}
+
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+
+  # Permite que o API Gateway invoque a Lambda
+  PermissaoInvocar:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref FuncaoOla
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*
+
+Outputs:
+  UrlApi:
+    Value: !GetAtt Api.ApiEndpoint

@@ -1,0 +1,36 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo S3 - bucket privado com versionamento e lifecycle
+
+Resources:
+  BucketEstudo:
+    Type: AWS::S3::Bucket
+    Properties:
+      # Sem BucketName: a AWS gera um nome único automaticamente
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          # Arquivos em temp/ são apagados após 7 dias
+          - Id: limpar-temporarios
+            Status: Enabled
+            Prefix: temp/
+            ExpirationInDays: 7
+          # Versões antigas vão para o Glacier após 30 dias
+          - Id: versoes-antigas
+            Status: Enabled
+            NoncurrentVersionTransitions:
+              - StorageClass: GLACIER
+                TransitionInDays: 30
+
+Outputs:
+  NomeDoBucket:
+    Value: !Ref BucketEstudo
