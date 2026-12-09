@@ -55,6 +55,15 @@ Cada pasta contém uma explicação em português e um exemplo simples para prat
 | [bedrock](bedrock/) | Bedrock | IA generativa |
 | [sagemaker](sagemaker/) | SageMaker | Machine learning |
 | [rekognition](rekognition/) | Rekognition | Análise de imagens e vídeos |
+| [identity-center](identity-center/) | IAM Identity Center | Login único (SSO) para contas AWS |
+| [acm](acm/) | ACM | Certificados TLS gratuitos |
+| [xray](xray/) | X-Ray | Rastreamento de requisições entre serviços |
+| [app-runner](app-runner/) | App Runner | Apps em container sem infraestrutura |
+| [lightsail](lightsail/) | Lightsail | Servidores com preço fixo |
+| [dms](dms/) | DMS | Migração de bancos de dados |
+| [textract](textract/) | Textract | Extração de texto de documentos |
+| [comprehend](comprehend/) | Comprehend | Análise de texto (NLP) |
+| [voz-e-traducao](voz-e-traducao/) | Transcribe, Polly, Translate | Voz e tradução |
 
 ## Ordem sugerida de estudo
 
