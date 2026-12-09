@@ -76,6 +76,55 @@ Cada pasta contém uma explicação em português e um exemplo simples para prat
 16. **CloudFormation e CDK** – infraestrutura como código.
 17. **Bedrock, SageMaker e Rekognition** – IA e machine learning.
 
+## Síncrono x assíncrono
+
+Entender essa diferença ajuda a escolher o serviço certo e a desenhar arquiteturas resilientes.
+
+| | **Síncrono** | **Assíncrono** |
+|---|---|---|
+| Como funciona | Quem chama **espera a resposta** | Quem chama **envia e segue em frente**; o resultado vem depois (ou nunca é necessário) |
+| Analogia | Ligação telefônica | Mensagem no WhatsApp ou carta |
+| Acoplamento | Forte: o destino precisa estar no ar agora | Fraco: a mensagem espera na fila |
+| Falhas | O erro volta direto ao chamador | Precisa de *retry*, DLQ e monitoramento |
+| Latência para o usuário | Inclui todo o processamento | Resposta imediata ("recebemos seu pedido") |
+| Picos de carga | Podem derrubar o destino | A fila absorve e o consumidor processa no seu ritmo |
+| Ideal para | Consultas, login, "preciso do resultado agora" | E-mails, relatórios, pagamentos, integrações, processamento pesado |
+
+### Onde cada serviço se encaixa
+
+| Serviço | Modelo | Observação |
+|---------|--------|------------|
+| API Gateway + Lambda | **Síncrono** | O cliente espera a resposta HTTP |
+| ELB + EC2/ECS/EKS | **Síncrono** | Requisição e resposta HTTP |
+| RDS, Aurora, DynamoDB, ElastiCache | **Síncrono** | Consulta e resposta na hora |
+| AppSync (query/mutation) | **Síncrono** | Subscriptions funcionam por eventos em tempo real |
+| Lambda (`RequestResponse`) | **Síncrono** | Chamador espera o retorno |
+| Lambda (`Event`), S3 events | **Assíncrono** | A Lambda roda sem que o chamador espere |
+| SQS | **Assíncrono** | Fila: um consumidor por mensagem |
+| SNS | **Assíncrono** | Pub/sub: uma mensagem para vários assinantes |
+| EventBridge | **Assíncrono** | Eventos roteados por regras |
+| Kinesis | **Assíncrono** | Fluxo contínuo, vários consumidores, reprocessável |
+| Step Functions | **Ambos** | *Standard* é assíncrono; *Express* pode ser síncrono |
+| SES | **Assíncrono** | O e-mail é aceito e entregue depois |
+| Batch, Glue | **Assíncrono** | Jobs longos que você acompanha pelo status |
+
+### Padrão comum: resposta rápida + trabalho em segundo plano
+
+```
+Cliente → API Gateway → Lambda (valida e responde 202) → SQS → Lambda/ECS (processa) → DynamoDB
+```
+
+O usuário recebe a confirmação em milissegundos e o processamento pesado acontece de forma assíncrona.
+
+### Quando usar fila, tópico, evento ou stream
+
+| Serviço | Pense nele como | Escolha quando |
+|---------|-----------------|----------------|
+| **SQS** | Caixa de entrada de tarefas | Uma tarefa deve ser processada **uma vez** por um consumidor |
+| **SNS** | Alto-falante | A mesma notificação deve chegar a **vários** destinos (fan-out) |
+| **EventBridge** | Central de roteamento por regras | Reagir a eventos da AWS/SaaS, filtrar por conteúdo e agendar |
+| **Kinesis** | Fita de vídeo que pode ser rebobinada | Alto volume contínuo, ordem por chave e vários leitores |
+
 ## Pré-requisitos
 
 - Uma conta AWS (o [Free Tier](https://aws.amazon.com/free/) cobre quase todos os exemplos).
