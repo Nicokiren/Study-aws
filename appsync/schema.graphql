@@ -1,0 +1,27 @@
+# Schema de uma API de tarefas (ligue cada campo a uma tabela DynamoDB via resolvers)
+type Tarefa {
+  id: ID!
+  titulo: String!
+  concluida: Boolean!
+}
+
+type Query {
+  listarTarefas: [Tarefa!]!
+  buscarTarefa(id: ID!): Tarefa
+}
+
+type Mutation {
+  criarTarefa(titulo: String!): Tarefa!
+  concluirTarefa(id: ID!): Tarefa!
+}
+
+# Os clientes recebem a nova tarefa em tempo real, via WebSocket
+type Subscription {
+  novaTarefa: Tarefa @aws_subscribe(mutations: ["criarTarefa"])
+}
+
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}

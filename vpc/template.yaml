@@ -1,0 +1,51 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo VPC - rede com subnet pública e Internet Gateway
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      Tags: [{ Key: Name, Value: estudo-vpc }]
+
+  SubnetPublica:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      MapPublicIpOnLaunch: true
+
+  Igw:
+    Type: AWS::EC2::InternetGateway
+
+  AnexoIgw:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref Igw
+
+  TabelaRotas:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+
+  # Todo tráfego não local (0.0.0.0/0) sai pelo Internet Gateway
+  RotaInternet:
+    Type: AWS::EC2::Route
+    DependsOn: AnexoIgw
+    Properties:
+      RouteTableId: !Ref TabelaRotas
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Igw
+
+  AssociacaoRota:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref SubnetPublica
+      RouteTableId: !Ref TabelaRotas
+
+Outputs:
+  VpcId:
+    Value: !Ref Vpc

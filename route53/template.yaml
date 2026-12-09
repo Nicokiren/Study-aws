@@ -1,0 +1,27 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Estudo Route 53 - hosted zone com registro A
+
+Parameters:
+  Dominio:
+    Type: String
+    Default: estudo-aws.example.com # troque pelo seu domínio
+
+Resources:
+  Zona:
+    Type: AWS::Route53::HostedZone
+    Properties:
+      Name: !Ref Dominio
+
+  RegistroApp:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref Zona
+      Name: !Sub app.${Dominio}
+      Type: A
+      TTL: "300"
+      ResourceRecords: [192.0.2.10] # IP de documentação
+
+Outputs:
+  ServidoresDeNome:
+    Description: Configure estes NS no registrador do domínio
+    Value: !Join [", ", !GetAtt Zona.NameServers]

@@ -1,0 +1,16 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci          # instala as dependências exatamente como no lockfile
+    build:
+      commands:
+        - npm run build   # gera a pasta dist/
+  artifacts:
+    baseDirectory: dist   # o que será publicado
+    files:
+      - "**/*"
+  cache:
+    paths:
+      - node_modules/**/* # acelera os próximos builds
