@@ -31,3 +31,37 @@ Você define a faixa de IPs e como o tráfego entra e sai.
 ```bash
 aws cloudformation deploy --template-file vpc/template.yaml --stack-name estudo-vpc
 ```
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://vpc/template.yaml
+aws cloudformation deploy --template-file vpc/template.yaml \
+  --stack-name estudo-vpc
+```
+
+**Validar o resultado**
+
+```bash
+aws cloudformation describe-stacks --stack-name estudo-vpc --query "Stacks[0].Outputs[?OutputKey=='VpcId'].OutputValue" --output text
+aws ec2 describe-subnets --filters Name=vpc-id,Values=VPC_ID \
+  --query 'Subnets[].[SubnetId,CidrBlock,AvailabilityZone]'
+aws ec2 describe-route-tables --filters Name=vpc-id,Values=VPC_ID
+```
+
+VPC, sub-redes e Internet Gateway são gratuitos; NAT Gateway (se adicionar) cobra por hora.
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-vpc
+aws cloudformation wait stack-delete-complete --stack-name estudo-vpc
+```
