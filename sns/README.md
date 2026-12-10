@@ -48,3 +48,37 @@ aws cloudformation deploy \
 aws sns publish --topic-arn ARN_DO_TOPICO \
   --subject "Teste" --message "Olá, SNS!"
 ```
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://sns/template.yaml
+aws cloudformation deploy --template-file sns/template.yaml \
+  --stack-name estudo-sns \
+  --parameter-overrides Email=voce@exemplo.com
+```
+
+**Validar o resultado**
+
+```bash
+TOPICO=$(aws cloudformation describe-stacks --stack-name estudo-sns --query "Stacks[0].Outputs[?OutputKey=='TopicoArn'].OutputValue" --output text)
+aws sns publish --topic-arn $TOPICO --message '{"pedido":123}' --subject teste
+aws sns list-subscriptions-by-topic --topic-arn $TOPICO
+# Confirme a assinatura pelo e-mail recebido e veja a mensagem chegar;
+# a fila SQS assinada também recebe uma cópia (fan-out)
+```
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-sns
+aws cloudformation wait stack-delete-complete --stack-name estudo-sns
+```
