@@ -37,3 +37,34 @@ Isso **desacopla** os serviços: se o consumidor cair, as mensagens esperam na f
 aws cloudformation deploy --template-file sqs/template.yaml --stack-name estudo-sqs
 python sqs/exemplo.py
 ```
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Python 3.9+ e boto3 (`pip install boto3`)
+
+**Rodar**
+
+```bash
+aws cloudformation deploy --template-file sqs/template.yaml --stack-name estudo-sqs
+python sqs/exemplo.py
+```
+
+**Validar o resultado**
+
+```bash
+URL=$(aws sqs get-queue-url --queue-name estudo-pedidos --query QueueUrl --output text)
+aws sqs get-queue-attributes --queue-url $URL --attribute-names ApproximateNumberOfMessages
+```
+
+Para testar a DLQ, receba uma mensagem várias vezes sem apagá-la: ela migra para `estudo-pedidos-dlq`.
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-sqs
+```
