@@ -27,3 +27,35 @@ eb open                         # abre a aplicação no navegador
 eb deploy                       # envia uma nova versão
 eb terminate estudo-env         # remove o ambiente
 ```
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- EB CLI: `pip install awsebcli`
+- Uma aplicação simples (ex.: Flask com `application.py` e `requirements.txt`)
+
+**Rodar**
+
+```bash
+eb init -p python-3.12 estudo-app --region us-east-1
+eb create estudo-env --single   # ambiente de instância única (mais barato)
+eb deploy                      # após alterar o código
+```
+
+**Validar o resultado**
+
+```bash
+eb status
+eb open        # abre a URL no navegador
+eb logs
+```
+
+**Limpar os recursos**
+
+```bash
+eb terminate estudo-env
+```
