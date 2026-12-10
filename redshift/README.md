@@ -19,3 +19,35 @@ Athena: ad hoc e sem infraestrutura. Redshift: consultas frequentes, muitos usu�
 ## Exemplo
 
 [`exemplo.sql`](exemplo.sql) cria uma tabela e carrega dados do S3 com `COPY`.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Cluster Redshift ou *Serverless workgroup* ativo (**cobra enquanto ligado**)
+
+**Rodar**
+
+```bash
+# Pelo Query Editor v2 do console, ou pela Data API:
+aws redshift-data execute-statement --workgroup-name estudo --database dev \
+  --sql "$(cat redshift/exemplo.sql)"
+```
+
+**Validar o resultado**
+
+```bash
+aws redshift-data describe-statement --id ID_DA_EXECUCAO
+aws redshift-data get-statement-result --id ID_DA_EXECUCAO
+```
+
+Se o arquivo tiver vários comandos, use `batch-execute-statement` ou rode no Query Editor.
+
+**Limpar os recursos**
+
+```bash
+aws redshift-serverless delete-workgroup --workgroup-name estudo
+```
