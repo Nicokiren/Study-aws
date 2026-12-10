@@ -24,3 +24,37 @@ cdk destroy                      # remove a stack
 ## Exemplo
 
 [`app.py`](app.py) cria um bucket S3 e uma Lambda que recebe permissão de leitura.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Node.js 18+, `npm install -g aws-cdk` e Python 3.9+
+- `pip install aws-cdk-lib constructs`
+- Um projeto CDK: `cdk init app --language python` e use o `app.py` desta pasta como base (ajuste o caminho do código da Lambda)
+
+**Rodar**
+
+```bash
+cdk bootstrap        # uma vez por conta/região
+cdk synth            # gera o template, sem criar nada
+cdk diff
+cdk deploy
+```
+
+**Validar o resultado**
+
+```bash
+aws cloudformation describe-stacks --query 'Stacks[].StackName'
+aws s3 ls
+aws lambda list-functions --query 'Functions[].FunctionName'
+```
+
+**Limpar os recursos**
+
+```bash
+cdk destroy
+```
