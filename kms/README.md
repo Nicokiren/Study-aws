@@ -26,3 +26,39 @@ O KMS só criptografa até 4 KB diretamente. Para dados maiores:
 ## Exemplo
 
 [`template.yaml`](template.yaml) cria uma chave com alias e rotação automática.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://kms/template.yaml
+aws cloudformation deploy --template-file kms/template.yaml \
+  --stack-name estudo-kms \
+  --capabilities CAPABILITY_IAM
+```
+
+**Validar o resultado**
+
+```bash
+aws kms describe-key --key-id alias/estudo
+echo 'segredo' > /tmp/s.txt
+aws kms encrypt --key-id alias/estudo --plaintext fileb:///tmp/s.txt \
+  --query CiphertextBlob --output text | base64 -d > /tmp/s.enc
+aws kms decrypt --ciphertext-blob fileb:///tmp/s.enc --query Plaintext --output text | base64 -d
+```
+
+Chaves KMS não são apagadas na hora: ao excluir a stack ficam em espera de 7 a 30 dias antes da remoção definitiva.
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-kms
+aws cloudformation wait stack-delete-complete --stack-name estudo-kms
+```
