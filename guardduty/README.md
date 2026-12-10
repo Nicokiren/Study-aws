@@ -20,3 +20,37 @@ atividade suspeita usando inteligência de ameaças e machine learning.
 ## Exemplo
 
 [`template.yaml`](template.yaml) habilita o GuardDuty na conta/região.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://guardduty/template.yaml
+aws cloudformation deploy --template-file guardduty/template.yaml \
+  --stack-name estudo-guardduty
+```
+
+**Validar o resultado**
+
+```bash
+aws guardduty list-detectors
+# Gera achados de exemplo para ver o formato:
+aws guardduty create-sample-findings --detector-id DETECTOR_ID --finding-types Recon:EC2/PortProbeUnprotectedPort
+aws guardduty list-findings --detector-id DETECTOR_ID
+```
+
+Só um detector por região: se já existe, a stack falha. Há 30 dias de teste grátis.
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-guardduty
+aws cloudformation wait stack-delete-complete --stack-name estudo-guardduty
+```
