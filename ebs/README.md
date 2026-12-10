@@ -23,3 +23,41 @@ e fica numa única AZ.
 ## Exemplo
 
 [`template.yaml`](template.yaml) cria um volume gp3 criptografado e anexa a uma instância existente.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Uma instância [EC2](../ec2/) rodando; a zona do volume deve ser a mesma da instância
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://ebs/template.yaml
+aws cloudformation deploy --template-file ebs/template.yaml \
+  --stack-name estudo-ebs \
+  --parameter-overrides InstanciaId=i-XXXX ZonaDisponibilidade=us-east-1a
+```
+
+**Validar o resultado**
+
+```bash
+aws ec2 describe-volumes --filters Name=tag:aws:cloudformation:stack-name,Values=estudo-ebs
+# Dentro da instância (via SSM/SSH):
+#   lsblk
+#   sudo mkfs -t xfs /dev/xvdf && sudo mount /dev/xvdf /mnt
+# Snapshot do volume:
+aws ec2 create-snapshot --volume-id vol-XXXX --description estudo
+```
+
+Apague os snapshots depois: `aws ec2 delete-snapshot --snapshot-id snap-XXXX`.
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-ebs
+aws cloudformation wait stack-delete-complete --stack-name estudo-ebs
+```
