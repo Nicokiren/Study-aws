@@ -34,3 +34,34 @@ priorizados. Use as *lentes* (Serverless, SaaS, IA generativa) para cargas espec
 - [ ] Logs, métricas e alarmes no CloudWatch.
 - [ ] Tags de custo e alarme de cobrança.
 - [ ] Recursos de estudo apagados ao terminar.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Conceito/guia: a prática é uma revisão, não um deploy
+
+**Rodar**
+
+```bash
+aws wellarchitected create-workload --workload-name estudo \
+  --description 'Revisao de estudo' --environment PREPRODUCTION \
+  --review-owner voce@exemplo.com --lenses wellarchitected \
+  --aws-regions us-east-1
+```
+
+**Validar o resultado**
+
+```bash
+aws wellarchitected list-workloads
+aws wellarchitected list-answers --workload-id ID --lens-alias wellarchitected --pillar-id security
+```
+
+**Limpar os recursos**
+
+```bash
+aws wellarchitected delete-workload --workload-id ID --client-request-token $(uuidgen)
+```
