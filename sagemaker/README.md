@@ -26,3 +26,36 @@ Endpoints e notebooks ligados cobram continuamente. **Exclua endpoints** e pare 
 ## Exemplo
 
 [`exemplo.py`](exemplo.py) treina um XGBoost e cria um endpoint com o SageMaker Python SDK.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Executar dentro do SageMaker Studio/notebook (usa `get_execution_role()`)
+- `pip install sagemaker`
+- Dados de treino CSV no S3 (veja o script)
+
+**Rodar**
+
+```bash
+python sagemaker/exemplo.py   # treina e cria um endpoint em ml.t2.medium
+```
+
+**Validar o resultado**
+
+```bash
+aws sagemaker list-training-jobs --max-results 3
+aws sagemaker list-endpoints
+```
+
+Endpoint ativo cobra por hora: apague sempre ao terminar.
+
+**Limpar os recursos**
+
+```bash
+aws sagemaker delete-endpoint --endpoint-name NOME_DO_ENDPOINT
+# Ou, no script: preditor.delete_endpoint()
+```
