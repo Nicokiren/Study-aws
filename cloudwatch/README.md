@@ -51,3 +51,42 @@ aws logs tail /aws/lambda/estudo-ola --follow
 
 > Dica: crie também um **alarme de cobrança** (métrica `EstimatedCharges`,
 > disponível só em `us-east-1`) para não ter surpresas na fatura.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://cloudwatch/template.yaml
+aws cloudformation deploy --template-file cloudwatch/template.yaml \
+  --stack-name estudo-cloudwatch \
+  --parameter-overrides Email=voce@exemplo.com
+```
+
+**Validar o resultado**
+
+```bash
+aws logs describe-log-groups --log-group-name-prefix /aws/lambda/estudo
+aws cloudwatch describe-alarms --query 'MetricAlarms[].[AlarmName,StateValue]'
+# Teste o alarme forçando a função a falhar e confirme o e-mail de assinatura do SNS
+aws logs tail /aws/lambda/estudo-ola --follow
+# Consulta Logs Insights
+aws logs start-query --log-group-name /aws/lambda/estudo-ola \
+  --start-time $(date -d '-1 hour' +%s) --end-time $(date +%s) \
+  --query-string 'fields @timestamp, @message | limit 5'
+```
+
+Confirme a assinatura clicando no link do e-mail enviado pelo SNS. A função `estudo-ola` vem da pasta [lambda](../lambda/).
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-cloudwatch
+aws cloudformation wait stack-delete-complete --stack-name estudo-cloudwatch
+```
