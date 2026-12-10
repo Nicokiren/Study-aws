@@ -26,3 +26,34 @@ O control plane do EKS custa ~US$ 0,10/hora, então apague após estudar.
 ## Exemplo
 
 [`exemplo.md`](exemplo.md) mostra como criar um cluster com `eksctl` e publicar um deployment.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- `eksctl` e `kubectl` instalados
+- Cluster demora ~15 min e **cobra por hora** (plano de controle + nós)
+
+**Rodar**
+
+```bash
+# Comandos completos em exemplo.md
+eksctl create cluster --name estudo-eks --region us-east-1 \
+  --nodegroup-name nos --node-type t3.small --nodes 2
+```
+
+**Validar o resultado**
+
+```bash
+kubectl get nodes
+kubectl create deployment nginx --image=nginx && kubectl get pods
+```
+
+**Limpar os recursos**
+
+```bash
+eksctl delete cluster --name estudo-eks --region us-east-1
+```
