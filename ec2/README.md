@@ -58,3 +58,39 @@ aws ssm start-session --target ID_DA_INSTANCIA
 ```
 
 > **Atenção:** apague a stack ao terminar para não gerar custos.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://ec2/template.yaml
+aws cloudformation deploy --template-file ec2/template.yaml \
+  --stack-name estudo-ec2 \
+  --capabilities CAPABILITY_IAM
+```
+
+**Validar o resultado**
+
+```bash
+ID=$(aws cloudformation describe-stacks --stack-name estudo-ec2 --query "Stacks[0].Outputs[?OutputKey=='IdInstancia'].OutputValue" --output text)
+aws ec2 describe-instances --instance-ids $ID --query 'Reservations[].Instances[].State.Name'
+aws cloudformation describe-stacks --stack-name estudo-ec2 --query "Stacks[0].Outputs[?OutputKey=='IpPublico'].OutputValue" --output text
+# Acesso sem chave SSH, pelo Systems Manager:
+aws ssm start-session --target $ID
+```
+
+`start-session` exige o plugin do Session Manager para a CLI. Instâncias fora do free tier cobram por hora.
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-ec2
+aws cloudformation wait stack-delete-complete --stack-name estudo-ec2
+```

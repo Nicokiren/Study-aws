@@ -22,3 +22,37 @@ EndpointS3:
     RouteTableIds: [!Ref TabelaRotasPrivada]
 ```
 Subnets privadas passam a acessar o S3 sem NAT Gateway, economizando custo.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Uma VPC (veja [vpc](../vpc/)) e um security group que libere a porta 443
+
+**Rodar**
+
+```bash
+# Endpoint de interface para o SQS, sem sair para a internet
+aws ec2 create-vpc-endpoint --vpc-id vpc-XXXX --vpc-endpoint-type Interface \
+  --service-name com.amazonaws.us-east-1.sqs \
+  --subnet-ids subnet-XXXX --security-group-ids sg-XXXX
+```
+
+**Validar o resultado**
+
+```bash
+aws ec2 describe-vpc-endpoints --query 'VpcEndpoints[].[VpcEndpointId,State]'
+# De uma EC2 na VPC, o nome do serviço deve resolver para IP privado:
+nslookup sqs.us-east-1.amazonaws.com
+```
+
+Endpoints de interface cobram por hora e por GB.
+
+**Limpar os recursos**
+
+```bash
+aws ec2 delete-vpc-endpoints --vpc-endpoint-ids vpce-XXXX
+```

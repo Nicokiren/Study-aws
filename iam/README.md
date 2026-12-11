@@ -58,3 +58,39 @@ aws cloudformation deploy \
 
 - Abra o **IAM Policy Simulator** e teste se a role consegue fazer `s3:PutObject` (não deve).
 - Crie um usuário sem permissões e tente listar buckets pela CLI.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://iam/template.yaml
+aws cloudformation deploy --template-file iam/template.yaml \
+  --stack-name estudo-iam \
+  --capabilities CAPABILITY_IAM \
+  --parameter-overrides NomeBucket=meu-bucket-de-estudo
+```
+
+**Validar o resultado**
+
+```bash
+ROLE=$(aws cloudformation describe-stacks --stack-name estudo-iam --query "Stacks[0].Outputs[?OutputKey=='RoleArn'].OutputValue" --output text)
+aws iam get-role --role-name NOME_DA_ROLE
+aws iam list-attached-role-policies --role-name NOME_DA_ROLE
+# Simula se a política permite uma ação, sem executá-la
+aws iam simulate-principal-policy --policy-source-arn $ROLE \
+  --action-names s3:GetObject --resource-arns arn:aws:s3:::meu-bucket-de-estudo/x
+```
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-iam
+aws cloudformation wait stack-delete-complete --stack-name estudo-iam
+```

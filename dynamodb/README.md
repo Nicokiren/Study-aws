@@ -44,3 +44,32 @@ ao contrário de bancos relacionais.
 aws cloudformation deploy --template-file dynamodb/template.yaml --stack-name estudo-dynamodb
 python dynamodb/exemplo.py
 ```
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Python 3.9+ e boto3 (`pip install boto3`)
+
+**Rodar**
+
+```bash
+aws cloudformation deploy --template-file dynamodb/template.yaml --stack-name estudo-dynamodb
+python dynamodb/exemplo.py
+```
+
+**Validar o resultado**
+
+```bash
+aws dynamodb describe-table --table-name estudo-pedidos --query Table.TableStatus
+aws dynamodb scan --table-name estudo-pedidos --max-items 5
+```
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-dynamodb
+```

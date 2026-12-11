@@ -43,3 +43,33 @@ aws ec2 describe-instances \
 - `aws cloudformation deploy` e `aws cloudformation delete-stack` são usados em todo o repositório.
 - Use `aws configure list-profiles` para ver os perfis salvos.
 - CLI x CDK: a CLI executa ações; o [CDK](../cdk/) descreve a infraestrutura desejada.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- Pacote da AWS CLI v2 instalado (veja a seção de instalação acima)
+
+**Rodar**
+
+```bash
+aws --version
+aws configure sso      # recomendado
+aws sts get-caller-identity
+```
+
+**Validar o resultado**
+
+```bash
+aws s3 ls
+aws ec2 describe-regions --query 'Regions[].RegionName' --output table
+aws lambda list-functions --query 'Functions[].FunctionName'
+```
+
+**Limpar os recursos**
+
+```bash
+# Nada a apagar. Para desfazer a configuração local, remova o perfil da pasta ~/.aws.
+```

@@ -25,3 +25,33 @@ for bloco in r["Blocks"]:
         print(bloco["Text"])
 ```
 Para PDFs de várias páginas, use as versões assíncronas (`StartDocumentTextDetection`).
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Imagem/PDF com texto no [S3](../s3/)
+
+**Rodar**
+
+```bash
+aws s3 cp documento.png s3://SEU-BUCKET/documento.png
+aws textract detect-document-text \
+  --document 'S3Object={Bucket=SEU-BUCKET,Name=documento.png}' \
+  --query 'Blocks[?BlockType==`LINE`].Text'
+```
+
+**Validar o resultado**
+
+```bash
+# Esperado: lista com as linhas de texto do documento
+```
+
+**Limpar os recursos**
+
+```bash
+aws s3 rm s3://SEU-BUCKET/documento.png
+```

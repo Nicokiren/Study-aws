@@ -25,3 +25,37 @@ Use RDS quando precisa de SQL, joins e transações complexas; DynamoDB quando p
 aws cloudformation deploy --template-file rds/template.yaml --stack-name estudo-rds
 ```
 Atenção: apague a stack depois para não gerar custo.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://rds/template.yaml
+aws cloudformation deploy --template-file rds/template.yaml \
+  --stack-name estudo-rds
+```
+
+**Validar o resultado**
+
+```bash
+aws cloudformation describe-stacks --stack-name estudo-rds --query "Stacks[0].Outputs[?OutputKey=='Endpoint'].OutputValue" --output text
+aws rds describe-db-instances --query 'DBInstances[].[DBInstanceIdentifier,DBInstanceStatus]'
+# Senha gerada e guardada no Secrets Manager
+aws rds describe-db-instances --query 'DBInstances[0].MasterUserSecret.SecretArn'
+```
+
+Conecte de uma máquina dentro da VPC com o cliente do engine (ex.: `psql -h ENDPOINT -U admin_estudo`).
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-rds
+aws cloudformation wait stack-delete-complete --stack-name estudo-rds
+```

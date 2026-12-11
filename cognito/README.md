@@ -53,3 +53,43 @@ aws cognito-idp initiate-auth --client-id CLIENT_ID \
 ```
 
 Cole o `IdToken` em [jwt.io](https://jwt.io) para ver o que tem dentro.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://cognito/template.yaml
+aws cloudformation deploy --template-file cognito/template.yaml \
+  --stack-name estudo-cognito
+```
+
+**Validar o resultado**
+
+```bash
+POOL=$(aws cloudformation describe-stacks --stack-name estudo-cognito --query "Stacks[0].Outputs[?OutputKey=='PoolId'].OutputValue" --output text)
+CLIENT=$(aws cloudformation describe-stacks --stack-name estudo-cognito --query "Stacks[0].Outputs[?OutputKey=='ClientId'].OutputValue" --output text)
+# Cria um usuário de teste com senha definitiva
+aws cognito-idp admin-create-user --user-pool-id $POOL --username teste@exemplo.com --message-action SUPPRESS
+aws cognito-idp admin-set-user-password --user-pool-id $POOL --username teste@exemplo.com \
+  --password 'SenhaForte#123' --permanent
+# Faz login e recebe os tokens JWT (o fluxo precisa estar habilitado no client)
+aws cognito-idp initiate-auth --client-id $CLIENT --auth-flow USER_PASSWORD_AUTH \
+  --auth-parameters USERNAME=teste@exemplo.com,PASSWORD='SenhaForte#123'
+```
+
+Se o `initiate-auth` reclamar do fluxo, habilite `USER_PASSWORD_AUTH` em `ExplicitAuthFlows` do client. Cole o `IdToken` em jwt.io para ver as claims. Use um usuário só de teste.
+
+**Limpar os recursos**
+
+```bash
+aws cognito-idp admin-delete-user --user-pool-id $POOL --username teste@exemplo.com
+aws cloudformation delete-stack --stack-name estudo-cognito
+aws cloudformation wait stack-delete-complete --stack-name estudo-cognito
+```

@@ -32,3 +32,36 @@ aws cloudformation deploy --template-file vpc/template.yaml --stack-name estudo-
 aws cloudformation describe-stack-events --stack-name estudo-vpc
 aws cloudformation delete-stack --stack-name estudo-vpc
 ```
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Qualquer `template.yaml` das outras pastas serve de exemplo
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://vpc/template.yaml
+aws cloudformation deploy --template-file vpc/template.yaml --stack-name estudo-vpc
+# Para ver o que mudaria antes de aplicar:
+aws cloudformation deploy --template-file vpc/template.yaml --stack-name estudo-vpc --no-execute-changeset
+```
+
+**Validar o resultado**
+
+```bash
+aws cloudformation describe-stacks --stack-name estudo-vpc --query 'Stacks[0].StackStatus'
+aws cloudformation describe-stack-events --stack-name estudo-vpc --max-items 10
+aws cloudformation list-stack-resources --stack-name estudo-vpc
+```
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-vpc
+aws cloudformation wait stack-delete-complete --stack-name estudo-vpc
+```

@@ -22,3 +22,31 @@ também vêm do Parameter Store.
 ## Exemplo
 
 [`exemplo.py`](exemplo.py) grava e lê parâmetros com boto3.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Python 3.9+ e boto3 (`pip install boto3`)
+
+**Rodar**
+
+```bash
+python ssm/exemplo.py
+```
+
+**Validar o resultado**
+
+```bash
+aws ssm get-parameters-by-path --path /estudo/app --with-decryption
+aws ssm describe-parameters
+```
+
+**Limpar os recursos**
+
+```bash
+aws ssm delete-parameters --names /estudo/app/ambiente /estudo/app/chave
+```

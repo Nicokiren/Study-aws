@@ -16,3 +16,33 @@ CloudWatch mostra **métricas e logs** de cada serviço; X-Ray mostra a **jornad
 ## Ativar na Lambda
 
 Marque *Active tracing* na função (ou `TracingConfig: { Mode: Active }` no CloudFormation) e instale `aws-xray-sdk` para instrumentar chamadas com boto3.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Uma Lambda ([lambda](../lambda/)) para ativar o rastreamento
+
+**Rodar**
+
+```bash
+aws lambda update-function-configuration --function-name estudo-ola --tracing-config Mode=Active
+aws lambda invoke --function-name estudo-ola --cli-binary-format raw-in-base64-out \
+  --payload '{"nome":"Ana"}' /dev/null
+```
+
+**Validar o resultado**
+
+```bash
+aws xray get-trace-summaries --start-time $(date -d '-10 min' +%s) --end-time $(date +%s)
+# Console: *CloudWatch > X-Ray traces > Trace map*
+```
+
+**Limpar os recursos**
+
+```bash
+aws lambda update-function-configuration --function-name estudo-ola --tracing-config Mode=PassThrough
+```

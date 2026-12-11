@@ -25,3 +25,35 @@ SQS apaga a mensagem após consumir, tem um consumidor por mensagem. Kinesis gua
 ## Exemplo
 
 [`exemplo.py`](exemplo.py) cria um stream on-demand, envia registros e lê de volta.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Python 3.9+ e boto3 (`pip install boto3`)
+
+**Rodar**
+
+```bash
+aws kinesis create-stream --stream-name estudo-cliques --shard-count 1
+aws kinesis wait stream-exists --stream-name estudo-cliques
+python kinesis/exemplo.py
+```
+
+**Validar o resultado**
+
+```bash
+aws kinesis describe-stream-summary --stream-name estudo-cliques
+# O script imprime os registros lidos do shard
+```
+
+O stream cobra por shard-hora; apague logo após o teste.
+
+**Limpar os recursos**
+
+```bash
+aws kinesis delete-stream --stream-name estudo-cliques
+```

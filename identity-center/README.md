@@ -24,3 +24,33 @@ aws configure sso          # configura o perfil uma vez
 aws sso login --profile estudo
 aws s3 ls --profile estudo
 ```
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+- Identity Center habilitado (console, uma vez, normalmente na conta de gerenciamento da [Organizations](../organizations/))
+
+**Rodar**
+
+```bash
+aws configure sso      # informa a URL do portal, a região e escolhe conta/permission set
+aws sso login --profile NOME_DO_PERFIL
+```
+
+**Validar o resultado**
+
+```bash
+aws sts get-caller-identity --profile NOME_DO_PERFIL
+aws sso-admin list-instances
+```
+
+**Limpar os recursos**
+
+```bash
+aws sso logout
+# Remova usuários, grupos e permission sets de teste pelo console do Identity Center.
+```

@@ -50,3 +50,38 @@ aws lambda invoke \
 ```
 
 Os logs (`print`) aparecem no CloudWatch Logs, no grupo `/aws/lambda/estudo-ola`.
+
+## Como rodar/testar
+
+> Comandos de referência, **não executados** contra uma conta AWS real. Use uma conta de estudo, confira a região (`aws configure get region`) e lembre que alguns recursos geram custo.
+
+**Pré-requisitos**
+
+- AWS CLI v2 configurada (`aws sts get-caller-identity` deve responder)
+
+**Rodar**
+
+```bash
+aws cloudformation validate-template --template-body file://lambda/template.yaml
+aws cloudformation deploy --template-file lambda/template.yaml \
+  --stack-name estudo-lambda \
+  --capabilities CAPABILITY_IAM
+```
+
+**Validar o resultado**
+
+```bash
+aws lambda invoke --function-name estudo-ola \
+  --cli-binary-format raw-in-base64-out --payload '{"nome":"Ana"}' saida.json
+cat saida.json
+aws logs tail /aws/lambda/estudo-ola --since 5m
+```
+
+Teste o handler localmente, sem AWS: dentro da pasta `lambda/`, rode `python -c "import app; print(app.handler({'nome':'Ana'}, None))"` (ajuste ao formato de evento que o handler espera).
+
+**Limpar os recursos**
+
+```bash
+aws cloudformation delete-stack --stack-name estudo-lambda
+aws cloudformation wait stack-delete-complete --stack-name estudo-lambda
+```
